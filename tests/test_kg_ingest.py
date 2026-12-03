@@ -110,8 +110,7 @@ async def test_ingest_teams_maps_team(ingest):
     assert res == {"nodes": 1, "edges": 0}
     record = _records_by_id(transport.requests[0])["mattermost:team:T1"]
     assert _node_type_of(record) == "Team"
-    # scion-sdk 0.14 persistence privacy treats display_name as a personal field.
-    assert record.payload["displayName"] == "[REDACTED_PERSON]"
+    assert record.payload["displayName"] == "Engineering"
     assert record.payload["teamType"] == "O"
     assert record.payload["externalToolId"] == "T1"
 
