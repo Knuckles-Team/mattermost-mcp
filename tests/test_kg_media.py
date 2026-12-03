@@ -13,8 +13,9 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
-from scion_sdk.ingest import IngestError, KnowledgeIngest
+from scion_sdk.ingest import AcceptedContract, IngestError, KnowledgeIngest
 
+from mattermost_mcp.kg_ingest import CONTRACT
 from mattermost_mcp.kg_media import ingest_file_attachment
 
 
@@ -22,6 +23,9 @@ class _FakeTransport:
     def __init__(self) -> None:
         self.requests: list[Any] = []
         self.stored: list[bytes] = []
+
+    async def accepted_contract(self, _connector: str) -> AcceptedContract:
+        return AcceptedContract(CONTRACT.digest)
 
     async def source_status(self, connector: str, stream: str) -> Any:
         return SimpleNamespace(

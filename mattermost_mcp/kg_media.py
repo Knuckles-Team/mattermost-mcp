@@ -18,18 +18,19 @@ from typing import Any
 
 from scion_sdk.ingest import (
     ChangeSet,
-    IngestBinding,
     IngestError,
     KnowledgeIngest,
     MediaAsset,
     current_ingest,
 )
 
+from mattermost_mcp.kg_ingest import CONTRACT
+
 logger = logging.getLogger("mattermost_mcp.kg_media")
 
 _SOURCE = "mattermost-mcp"
 _DOMAIN = "mattermost"
-_BINDING = IngestBinding(connector=_SOURCE, stream=_DOMAIN)
+_BINDING = CONTRACT.bind(_SOURCE, _DOMAIN)
 
 # Mattermost FileInfo keys worth carrying onto the :MediaAsset node.
 _INFO_FIELDS = (

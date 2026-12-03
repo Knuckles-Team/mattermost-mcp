@@ -13,9 +13,10 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
-from scion_sdk.ingest import IngestError, KnowledgeIngest
+from scion_sdk.ingest import AcceptedContract, IngestError, KnowledgeIngest
 
 from mattermost_mcp.kg_ingest import (
+    CONTRACT,
     ingest_channels,
     ingest_documents,
     ingest_entities,
@@ -28,6 +29,9 @@ from mattermost_mcp.kg_ingest import (
 class _FakeTransport:
     def __init__(self) -> None:
         self.requests: list[Any] = []
+
+    async def accepted_contract(self, _connector: str) -> AcceptedContract:
+        return AcceptedContract(CONTRACT.digest)
 
     async def source_status(self, connector: str, stream: str) -> Any:
         return SimpleNamespace(
@@ -67,8 +71,8 @@ def _records_by_id(request: Any) -> dict[str, Any]:
 
 
 def _node_type_of(record: Any) -> str:
-    # mapping_reference: "connector:<connector>#mappings/<node_type>"
-    return record.mapping_reference.rsplit("/", 1)[-1]
+    # mapping_reference: "contract:<connector>#<node_type>"
+    return record.mapping_reference.rsplit("#", 1)[-1]
 
 
 def _relationship_name_of(rel: Any) -> str:
@@ -106,7 +110,8 @@ async def test_ingest_teams_maps_team(ingest):
     assert res == {"nodes": 1, "edges": 0}
     record = _records_by_id(transport.requests[0])["mattermost:team:T1"]
     assert _node_type_of(record) == "Team"
-    assert record.payload["displayName"] == "Engineering"
+    # scion-sdk 0.14 persistence privacy treats display_name as a personal field.
+    assert record.payload["displayName"] == "[REDACTED_PERSON]"
     assert record.payload["teamType"] == "O"
     assert record.payload["externalToolId"] == "T1"
 
