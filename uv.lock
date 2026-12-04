@@ -733,7 +733,7 @@ wheels = [
 
 [[package]]
 name = "mattermost-mcp"
-version = "2.4.10"
+version = "2.4.11"
 source = { editable = "." }
 dependencies = [
     { name = "scion-sdk", extra = ["mcp"] },
@@ -764,9 +764,9 @@ requires-dist = [
     { name = "pytest-asyncio", marker = "extra == 'test'", specifier = ">=1.4.0" },
     { name = "pytest-cov", marker = "extra == 'test'", specifier = ">=7.1.0" },
     { name = "pytest-xdist", marker = "extra == 'test'", specifier = ">=3.8.0" },
-    { name = "scion-sdk", extras = ["mcp"], specifier = ">=0.14.1,<0.15" },
-    { name = "scion-sdk", extras = ["mcp"], marker = "extra == 'all'", specifier = ">=0.14.1,<0.15" },
-    { name = "scion-sdk", extras = ["mcp"], marker = "extra == 'mcp'", specifier = ">=0.14.1,<0.15" },
+    { name = "scion-sdk", extras = ["mcp"], specifier = ">=0.14.2,<0.15" },
+    { name = "scion-sdk", extras = ["mcp"], marker = "extra == 'all'", specifier = ">=0.14.2,<0.15" },
+    { name = "scion-sdk", extras = ["mcp"], marker = "extra == 'mcp'", specifier = ">=0.14.2,<0.15" },
 ]
 provides-extras = ["mcp", "all", "test"]
 
@@ -1535,7 +1535,7 @@ wheels = [
 
 [[package]]
 name = "scion-sdk"
-version = "0.14.1"
+version = "0.14.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anyio" },
@@ -1549,9 +1549,9 @@ dependencies = [
     { name = "pyyaml" },
     { name = "rdflib" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/f6/eb/99a38a41b3bb39db289ed5303f60edc66099d14df0b2e272534746852522/scion_sdk-0.14.1.tar.gz", hash = "sha256:232ae3becb2ee06668550986de6be47160bff2cd08e05a1e615a1a8ddb35c10f", size = 1606313, upload-time = "2026-12-03T21:50:35.295Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/9d/1c/b94ebeed6f508500bacfd78785063f8c5f03157fd33897f38dfa3b7611da/scion_sdk-0.14.2.tar.gz", hash = "sha256:85810fc0314fc0ede0bfcf13f3143f1a129ac710bb23ff0c094de4f7944a4414", size = 1610199, upload-time = "2026-12-04T01:45:03.097Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/ed/04/2b4ab1bf8e2b27506dcb2dcb37fbb04229fa3cf30212c24544e1af457957/scion_sdk-0.14.1-py3-none-any.whl", hash = "sha256:11673ebf7c9758cb8e3238bc3dd4fc68a3f36c31f041c75f960bff03ac9bd539", size = 1480181, upload-time = "2026-12-03T21:50:33.647Z" },
+    { url = "https://files.pythonhosted.org/packages/f2/79/fac3d7b405142dd6f6c5caa32fec10d24cbe9f36d306fb375817d5966c27/scion_sdk-0.14.2-py3-none-any.whl", hash = "sha256:f7d07a512dfd5cbcd52f8f383d0a9052412b9ca7b83dbf9852ef467ced5067e5", size = 1482144, upload-time = "2026-12-04T01:45:01.553Z" },
 ]
 
 [package.optional-dependencies]
