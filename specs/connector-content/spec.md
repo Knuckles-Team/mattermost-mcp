@@ -9,6 +9,7 @@ The `mattermost-mcp` server serves its packaged skills, prompts and ontology to 
 ## Delivery mapping
 
 Component: mattermost-mcp connector
+Part: conn.business.mattermost-mcp — mattermost-mcp
 
 Code: ../../mattermost_mcp/__init__.py
 
