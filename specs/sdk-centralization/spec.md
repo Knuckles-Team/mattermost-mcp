@@ -15,6 +15,7 @@ Search: `git grep -n "SDK" -- specs` found no row that owns SDK capability use i
 ## Delivery mapping
 
 Component: mattermost-mcp connector
+Part: conn.business.mattermost-mcp — mattermost-mcp
 
 Code: ../../mattermost_mcp/__init__.py
 
