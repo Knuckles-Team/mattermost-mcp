@@ -96,7 +96,7 @@ async def ingest_file_attachment(
         await service.submit(_BINDING, change_set)
     except IngestError:
         raise
-    except Exception as exc:  # noqa: BLE001 - preserve retryable cause privately
+    except Exception as exc:  # preserve retryable cause privately
         raise IngestError("native media ingest transaction failed") from exc
 
     logger.info(
