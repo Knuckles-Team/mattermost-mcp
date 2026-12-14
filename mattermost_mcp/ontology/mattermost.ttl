@@ -19,6 +19,13 @@
     rdfs:label "Channel" ;
     rdfs:comment "A conversation channel within a team — public (O), private (P), direct (D) or group (G) (mattermost_mcp_channels)." .
 
+:timelineOf a owl:ObjectProperty ;
+    rdfs:label "timeline of" ;
+    rdfs:comment "Links a Channel to the shared incident key node of the incident or change whose timeline it carries." ;
+    rdfs:subPropertyOf core:timelineChannel ;
+    rdfs:domain :Channel ;
+    rdfs:range core:LinkKey .
+
 :Bot a owl:Class ;
     rdfs:subClassOf core:Agent ;
     rdfs:label "Bot" ;

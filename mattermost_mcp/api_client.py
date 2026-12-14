@@ -61,6 +61,7 @@ from mattermost_mcp.api.api_client_usage import Api as UsageApi
 from mattermost_mcp.api.api_client_users import Api as UsersApi
 from mattermost_mcp.api.api_client_views import Api as ViewsApi
 from mattermost_mcp.api.api_client_webhooks import Api as WebhooksApi
+from mattermost_mcp.link_keys import with_link_keys
 
 __version__ = connector_version("mattermost_mcp")
 
@@ -121,4 +122,6 @@ class Api(
     ViewsApi,
     WebhooksApi,
 ):
-    pass
+    def get_all_channels(self, **kwargs):
+        """Every channel, each with the incident keys its text holds."""
+        return with_link_keys(super().get_all_channels(**kwargs))

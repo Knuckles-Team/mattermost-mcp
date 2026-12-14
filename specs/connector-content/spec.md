@@ -17,6 +17,35 @@ Code: ../../mattermost_mcp/__init__.py
 
 Searched `specs/` of `mattermost-mcp` with `git grep` for the terms of this spec. No other spec of this repository owns the capability, so this spec owns it.
 
+## Cross-connector use cases
+
+### CQ-1 — Which channels carry the timeline of a given incident?
+
+Classes: `Channel` here, `Incident` from `servicenow-api`, `Campaign` from `listmonk-api`.
+
+- Join keys: the incident key `incident:<number>` of the `incident-timeline-link` contract, read from the channel name, header and purpose.
+- OWL: the reference edge `timelineOf` points at the key node the incident anchor also points at; the engine derives `timelineChannel` over it, and every range is a declared core class.
+- SHACL: a key node carries one `contract` and one `key`; a channel names each incident once.
+- UQL: match the incident record's key node and return the channels and campaigns that reference it, ordered by creation time.
+
+### CQ-2 — Which channels discuss a change request?
+
+Classes: `Channel` here, `ChangeRequest` from `servicenow-api`, `SecurityIncident` from `microsoft-agent`.
+
+- Join keys: the change key `change:<number>` and the incident key `incident:<number>` of the same contract.
+- OWL: `timelineOf` on the channel and `hasLinkKey` on the change meet at one key node.
+- SHACL: a change number carries the `CHG` prefix and a channel header names at most one change.
+- UQL: match the change key node and return the channels and the change record.
+
+### CQ-3 — Which incidents have no channel?
+
+Classes: `Channel` here, `Incident` from `servicenow-api`, `PrivacyIncident` from `onetrust-api`.
+
+- Join keys: the incident key `incident:<number>`.
+- OWL: the absence of a `timelineOf` edge on a key node that an incident anchors is the answer.
+- SHACL: every incident with a usable number has one key node.
+- UQL: match incident key nodes with no channel reference and return the incident and its opening time.
+
 ## User Scenarios & Testing
 
 ### User Story 1 - Default content (Priority: P1)

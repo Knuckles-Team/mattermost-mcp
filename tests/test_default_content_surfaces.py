@@ -191,6 +191,7 @@ def test_each_server_registers_existing_ingest_tools_once(monkeypatch):
 
 def test_sdk_loader_preserves_explicit_source_mapping_and_resource_contracts():
     from scion_sdk.ingest.live_declaration import load_declaration
+    from scion_sdk.manifest.sources import EdgeSpec
 
     from mattermost_mcp import connector_sources as declared
 
@@ -207,7 +208,11 @@ def test_sdk_loader_preserves_explicit_source_mapping_and_resource_contracts():
             source = sources[entry["source_id"]]
             assert source.tools == (entry["tool"],)
             for field, value in entry.items():
-                if field not in {"tool", "mapping"}:
+                if field == "edges":
+                    assert source.edges == tuple(
+                        EdgeSpec.model_validate(edge) for edge in value
+                    )
+                elif field not in {"tool", "mapping"}:
                     assert getattr(source, field) == value
     assert set(actual.schema_mappings) == set(declared.SCHEMA_MAPPINGS)
     for name, mapping in declared.SCHEMA_MAPPINGS.items():

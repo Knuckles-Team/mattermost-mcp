@@ -6,6 +6,7 @@ Governing spec: [spec.md](spec.md).
 |---|---|---|---|
 | T-001 | `CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R001` | `tests/test_default_content_surfaces.py::test_default_content_surfaces` | `resources/list` includes `skill://` and `ontology://`; `prompts/list` includes each packaged prompt. |
 | T-002 | `CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R002` | `tests/test_ontology_extends_core.py::test_pack_declares_no_core_term` | The packaged Turtle redeclares no core class or property. |
+| T-003 | `CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R004` | `tests/test_link_emission.py::test_a_channel_references_the_shared_incident_and_change_key_nodes` and `tests/test_link_emission.py::test_a_text_with_no_incident_number_refuses_its_edge_not_the_run` and `tests/test_link_emission.py::test_the_channel_source_declares_one_reference_edge_the_contract_accepts` and `tests/test_link_emission.py::test_only_texts_that_hold_an_incident_number_become_incident_keys` and `tests/test_link_emission.py::test_the_channel_list_call_adds_the_incident_keys` and `tests/test_link_emission.py::test_the_served_resources_declaration_carries_the_edge` | the declared edge is accepted by the contract and served in the resources declaration, incident and change numbers mint their own key nodes, the channel call carries the incident keys, and an unusable text is refused for that edge only. |
 
 ## Negative and boundary cases
 

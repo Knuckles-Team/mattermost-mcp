@@ -30,6 +30,14 @@ SOURCES: tuple[Any, ...] = (
         server="mattermost-mcp",
         text_field="purpose",
         title_field="display_name",
+        edges=[
+            {
+                "relationship": "timelineOf",
+                "target_field": "incidentKeys",
+                "contract": "incident-timeline-link",
+                "role": "reference",
+            },
+        ],
     ),
     source_meta(
         tool="mattermost_get_all_teams",
