@@ -81,3 +81,5 @@ The fleet operator and the engine rely on this behaviour of `mattermost-mcp`: `p
 |---|---|---|---|---|
 | FR-001 | `CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R001` | plan.md Production caller chain | T-001 | tests/test_default_content_surfaces.py::test_default_content_surfaces |
 | FR-002 | `CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R002` | plan.md Production caller chain | T-002 | tests/test_ontology_extends_core.py::test_pack_declares_no_core_term |
+
+Cross-repo ID: PIPE-PAGES-R071 (pipelines' video hosting rule — the release-asset publication of CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R006; it resolves against pipelines' main when its hosting PR merges).
