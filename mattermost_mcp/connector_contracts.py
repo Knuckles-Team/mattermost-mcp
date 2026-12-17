@@ -1113,3 +1113,14 @@ ROLES = (
     BusinessRole("workspace-administrator", ("verify-connection", "create-channel-and-invite", "manage-channel-membership", "set-up-team", "manage-bots-and-webhooks", "manage-user-accounts", "compliance-and-audit", "find-people", "find-channel"), "Runs teams, channel membership, user accounts, bots and webhooks, and compliance reporting."),
 )
 # fmt: on
+
+#: What each hand-written tool does: read, write (adds or edits, recoverable) or destructive
+#: (overwrites, deletes, sends, runs code or changes access); served as the tool's annotations.
+EFFECTS = {
+    "mattermost_submit_performance_report": "destructive",
+    "mattermost_submit_interactive_dialog": "destructive",
+    "mattermost_ingest_channels": "write",
+    "mattermost_ingest_posts": "write",
+    "mattermost_ingest_teams": "write",
+    "mattermost_ingest_users": "write",
+}
