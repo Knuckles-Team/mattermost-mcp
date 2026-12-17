@@ -11,3 +11,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T005 [US1] CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R005 Mattermost Collaboration Specialist agent.
 - [ ] T006 [US1] CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R006 Mattermost operator agent.
 - [ ] T007 [US1] CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R007 Mattermost workspace administrator agent.
+- [ ] T008 [US1] CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R008 The connector declares what it provides to the core.
