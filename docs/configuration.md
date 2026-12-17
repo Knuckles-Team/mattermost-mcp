@@ -20,6 +20,28 @@ skill whose certification or tool-schema fingerprint does not match the
 installed package. Use the compact/intent-oriented tool surface for delegated
 agents; expose verbose per-operation tools only for compatibility or debugging.
 
+## Connection settings
+
+The client built by `mattermost_mcp.auth.get_client()` reads these settings
+(environment or `.env`; `.env.example` is the template):
+
+| Setting | Meaning | Default |
+|---|---|---|
+| `MATTERMOST_URL` | Mattermost server base URL | falls back to `MATTERMOST_MCP_BASE_URL`, then `http://localhost` |
+| `MATTERMOST_MCP_BASE_URL` | Fallback base URL, used when `MATTERMOST_URL` is unset | none |
+| `MATTERMOST_TOKEN` | Personal access token or bot token | none |
+| `MATTERMOST_MCP_USERNAME` | Username for login-based authentication | none |
+| `MATTERMOST_MCP_PASSWORD` | Password for login-based authentication | none |
+
+Authentication modes: when `MATTERMOST_TOKEN` is set the client sends it as a
+bearer token. Otherwise, when both `MATTERMOST_MCP_USERNAME` and
+`MATTERMOST_MCP_PASSWORD` are set, it uses HTTP basic authentication. A token is
+preferred; use a bot account or a personal access token with only the
+permissions the deployment needs.
+
+`KGTOOL` (default `True`) is the per-domain toggle for the governed ingestion
+tool; set it to `False` to disable it.
+
 ## Runtime values and secrets
 
 - Supply service endpoints, tenant identifiers, credentials, and model keys
