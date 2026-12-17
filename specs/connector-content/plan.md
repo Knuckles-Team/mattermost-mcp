@@ -331,6 +331,9 @@ None. The constitution check passed.
 ## Production caller chain
 
 - `CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R001`: `mattermost-mcp` in `pyproject.toml` runs `mattermost_mcp.mcp_server:mcp_server`, which builds the server from the `scion_sdk.connector` entry point `mattermost_mcp:connector` (`mattermost_mcp/__init__.py:92`); the SDK `Connector` then lists the packaged skills, ontology and prompts.
+- `CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R005`: MCP `prompts/list` -> `mattermost_mcp/prompts/collaboration_specialist.json` served by the SDK from the package.
+- `CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R006`: MCP `prompts/list` -> `mattermost_mcp/prompts/mattermost-operator.json` served by the SDK from the package.
+- `CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R007`: MCP `prompts/list` -> `mattermost_mcp/prompts/mattermost-workspace-administrator.json` served by the SDK from the package.
 
 ## Cross-repo seams
 
