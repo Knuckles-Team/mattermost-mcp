@@ -8,3 +8,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [x] T002 [US1] CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R002 The pack extends only the core ontology.
 - [ ] T003 [US1] CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R003 Serve the surface through the package aggregator: keep the declaration module as the re-export, keep the served surface byte-identical and bind the differential test.
 - [x] T004 [US1] CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R004 Channels reference the incident timeline link.
+- [ ] T005 [US1] CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R005 The connector declares what it provides to the core.
