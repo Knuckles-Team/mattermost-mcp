@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-# spec: CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R005, CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R006, CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R007
+# spec:
 
 ROOT = Path(__file__).resolve().parents[1]
 PROMPTS = {

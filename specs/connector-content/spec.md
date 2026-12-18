@@ -65,16 +65,10 @@ The fleet operator and the engine rely on this behaviour of `mattermost-mcp`: `p
 
 - **FR-001**: Default content. Rows: `CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R001`.
 - **FR-002**: The packaged ontology extends only the core ontology and redeclares no core term (`CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R002`).
-- **FR-003**: Mattermost Collaboration Specialist agent. Rows: `CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R005`.
-- **FR-004**: Mattermost operator agent. Rows: `CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R006`.
-- **FR-005**: Mattermost workspace administrator agent. Rows: `CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R007`.
 
 ## Success Criteria
 
 - **SC-001**: `resources/list` includes `skill://` and `ontology://`; `prompts/list` includes each packaged prompt. Rows: `CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R001`.
-- **SC-002**: The prompt `collaboration_specialist` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R005`.
-- **SC-003**: The prompt `mattermost-operator` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R006`.
-- **SC-004**: The prompt `mattermost-workspace-administrator` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R007`.
 
 ## Assumptions
 
@@ -87,6 +81,3 @@ The fleet operator and the engine rely on this behaviour of `mattermost-mcp`: `p
 |---|---|---|---|---|
 | FR-001 | `CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R001` | plan.md Production caller chain | T-001 | tests/test_default_content_surfaces.py::test_default_content_surfaces |
 | FR-002 | `CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R002` | plan.md Production caller chain | T-002 | tests/test_ontology_extends_core.py::test_pack_declares_no_core_term |
-| FR-003 | `CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R005` | [plan.md](plan.md) | T-004 | [test-spec.md](test-spec.md) |
-| FR-004 | `CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R006` | [plan.md](plan.md) | T-005 | [test-spec.md](test-spec.md) |
-| FR-005 | `CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R007` | [plan.md](plan.md) | T-006 | [test-spec.md](test-spec.md) |

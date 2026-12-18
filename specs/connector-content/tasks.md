@@ -8,8 +8,5 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [x] T002 [US1] CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R002 The pack extends only the core ontology.
 - [ ] T003 [US1] CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R003 Serve the surface through the package aggregator: keep the declaration module as the re-export, keep the served surface byte-identical and bind the differential test.
 - [x] T004 [US1] CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R004 Channels reference the incident timeline link.
-- [ ] T005 [US1] CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R005 Mattermost Collaboration Specialist agent.
-- [ ] T006 [US1] CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R006 Mattermost operator agent.
-- [ ] T007 [US1] CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R007 Mattermost workspace administrator agent.
 - [ ] T008 [US1] CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R008 The connector declares what it provides to the core.
 - [ ] T009 [US1] CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R012 Every hand-written tool states its effect: read, write or destructive.
