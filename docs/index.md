@@ -1,16 +1,23 @@
-# mattermost-mcp
+# Mattermost
 
-Mattermost team-collaboration **API + MCP Server** for the scion-sdk ecosystem
-Server v4 REST API.
+Connects to Mattermost so you can post messages, create channels, add members to teams, and run compliance reports.
 
-!!! info "Official documentation"
-    This site is the canonical reference for `mattermost-mcp`, maintained alongside
-    every release.
+**Ask your agent**
 
-[![PyPI](https://img.shields.io/pypi/v/mattermost-mcp)](https://pypi.org/project/mattermost-mcp/)
-![MCP Server](https://badge.mcpx.dev?type=server 'MCP Server')
-[![License](https://img.shields.io/pypi/l/mattermost-mcp)](https://github.com/Knuckles-Team/mattermost-mcp/blob/main/LICENSE)
-[![GitHub](https://img.shields.io/badge/source-GitHub-181717?logo=github)](https://github.com/Knuckles-Team/mattermost-mcp)
+- Which channels are covered by the retention policy?
+- Can you post a reminder in the release channel tonight?
+- Who has not joined the design team yet?
+
+**Use it through Arbora.** Connect your assistant once with `arbora plugin install --harness <your harness>`,
+then ask in plain words, or look for its tools with `find(intent="Mattermost tools")`. [How to use Arbora](/use/).
+
+**Install it on its own**
+
+```
+pip install mattermost-mcp
+```
+
+**What needs your approval.** Anything that changes data asks first, for example `mattermost_create_post`, `mattermost_create_post_ephemeral`, `mattermost_create_scheduled_post`, `mattermost_burn_post`.
 
 ## Overview
 
