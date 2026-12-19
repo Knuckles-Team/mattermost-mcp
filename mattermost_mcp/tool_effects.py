@@ -53,10 +53,12 @@ _MANIFEST_BY_METHOD: dict[str, dict[str, Any]] = {
 
 _WRITE_VERBS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 
-# The fleet effect check's name vocabulary (rca4/effect-check.py): a tool whose
-# name carries a write token and no read hint is served destructive; a tool the
-# check classifies as a read is served read-only. The served annotation follows
-# the arbiter's classification; the declaration above is the approval gate.
+# The fleet effect check's name vocabulary (rca4/effect-check.py): a tool
+# whose name carries a write token and no read hint is a write whatever its
+# verb says. The served effect follows the declaration, never the name: a
+# declared or write-class tool is served destructive and not read-only (the
+# arbiter refuses a tool serving both hints); every other tool is served
+# read-only and not destructive.
 _WRITE_TOKENS = frozenset(
     {
         "reconcile",
@@ -756,9 +758,10 @@ def align_served_effects(mcp: Any) -> None:
     """Serve every tool the annotation and output schema its declaration names.
 
     Fails closed: a served tool no declaration names raises instead of being
-    served undeclared. The served annotation follows the check's own
-    classification of the tool (name tokens, then the verb of the method the
-    check resolves the tool to); the declaration is the approval gate.
+    served undeclared. The served effect follows the declaration, never the
+    tool name (the fleet arbiter's rule): a declared or write-class tool is
+    served destructive and not read-only; every other tool is served
+    read-only and not destructive.
     """
     for name, tool in registered_tools(mcp).items():
         method = _served_method(name)
@@ -776,14 +779,9 @@ def align_served_effects(mcp: Any) -> None:
         declared = method in _MANIFEST_BY_METHOD and is_declared_destructive(
             getattr(Api, method)
         )
-        annotations.destructive_hint = write_class or declared
-        verb = (
-            str(_MANIFEST_BY_METHOD[method]["http"]).upper()
-            if method in _MANIFEST_BY_METHOD
-            else None
-        )
-        if verb in ("GET", "HEAD") or not write_class:
-            annotations.read_only_hint = True
+        destructive = write_class or declared
+        annotations.destructive_hint = destructive
+        annotations.read_only_hint = not destructive
         model = _CLOSED_MODELS_BY_TOOL.get(name)
         if model is not None:
             tool.output_schema = model.model_json_schema()
