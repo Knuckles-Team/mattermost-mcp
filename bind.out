@@ -1,0 +1,8 @@
+ok   CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R005 test_the_nine_config_reads_serve_closed_allowlist_models
+ok   CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R005 test_no_closed_model_field_is_named_for_a_secret
+ok   CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R005 test_a_runtime_minted_secret_field_in_an_upstream_payload_is_dropped
+ok   CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R005 test_every_served_tool_is_named_in_the_explicit_effect_table
+FAIL CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R005 tests/test_served_effects.py::test_the_served_annotations_match_the_explicit_effect_table: no BINDINGS.md entry
+FAIL CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R005 tests/test_served_effects.py::test_every_write_verb_api_method_is_declared_destructive: no BINDINGS.md entry
+ok   CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R005 test_every_explicit_get_declaration_is_declared_destructive
+bindings: 7 checked, 2 failed
