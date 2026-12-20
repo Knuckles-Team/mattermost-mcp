@@ -93,3 +93,9 @@ connector = Connector(
     instructions="Mattermost MCP MCP Server - Managed dynamic operations.",
     extra_registrations=(_register_legacy_surface,),
 )
+
+# The served-effect mechanism (CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R005)
+# is part of the package's import surface: importing this package declares
+# every tool effect and wires the closed output models before any scanner,
+# registration or test can observe the generated client classes.
+from mattermost_mcp import tool_effects as tool_effects

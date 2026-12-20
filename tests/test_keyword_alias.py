@@ -31,7 +31,11 @@ async def test_from_is_exposed_and_sent_as_from(monkeypatch) -> None:
 
     with patch.object(api_client_base.ApiClientBase, "request", capture):
         async with Client(mcp) as client:
+            # migrate_config is a declared destructive operation (R005): the
+            # caller confirms the call; confirm is consumed by the gate and
+            # never reaches the wire.
             await client.call_tool(
-                "mattermost_migrate_config", {"from": "a.json", "to": "b.json"}
+                "mattermost_migrate_config",
+                {"from": "a.json", "to": "b.json", "confirm": True},
             )
     assert sent["wire"] == {"from": "a.json", "to": "b.json"}

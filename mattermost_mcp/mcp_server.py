@@ -13,6 +13,7 @@ from scion_sdk.mcp.tool_surface import register_tool_surface
 from starlette.requests import Request
 from starlette.responses import JSONResponse
 
+from mattermost_mcp import tool_effects
 from mattermost_mcp.api_client import Api
 from mattermost_mcp.auth import get_client
 from mattermost_mcp.mcp.mcp_kg import register_kg_tools
@@ -56,6 +57,9 @@ def register_server_surface(mcp) -> None:
         tools_module=sys.modules[__name__],
         manifest=OPERATION_MANIFEST,
     )
+    # R005: every served tool carries the annotation and output schema its
+    # declaration names; the pass fails closed on a tool no declaration names.
+    tool_effects.align_served_effects(mcp)
 
 
 def mcp_server() -> None:
