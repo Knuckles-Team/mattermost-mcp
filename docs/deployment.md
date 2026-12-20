@@ -151,7 +151,7 @@ docker compose -f docker/mcp.compose.yml logs -f
 
 ## Behind a Caddy reverse proxy
 
-Expose the HTTP server on a hostname with automatic TLS. Add to the operator's `Caddyfile`:
+Expose the HTTP server on a hostname with automatic TLS. Add to your `Caddyfile`:
 
 ```caddy
 # Internal (self-signed) — homelab .example.invalid zone
@@ -195,7 +195,7 @@ this as a tool.
 
 ## Register with an MCP client
 
-Add to the operator's client's `mcp_config.json` (multiplexer nickname `mm`):
+Add to your client's `mcp_config.json` (multiplexer nickname `mm`):
 
 ```json
 {
