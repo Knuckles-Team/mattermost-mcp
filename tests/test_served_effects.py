@@ -41,7 +41,7 @@ WRITE_VERBS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 
 #: Every served tool and the effect the mechanism declares for it.
 EFFECT_TABLE: dict[str, str] = {
-    # ---- write (390) ----
+    # ---- write (398) ----
     "mattermost_accept_remote_cluster_invite": "write",
     "mattermost_acknowledge_notification": "write",
     "mattermost_add_audit_log_certificate": "write",
@@ -432,7 +432,7 @@ EFFECT_TABLE: dict[str, str] = {
     "mattermost_verify_user_email": "write",
     "mattermost_verify_user_email_without_token": "write",
     "mattermost_view_channel": "write",
-    # ---- read (210) ----
+    # ---- read (202) ----
     "mattermost_autocomplete_channels_for_team": "read",
     "mattermost_autocomplete_channels_for_team_for_search": "read",
     "mattermost_autocomplete_emoji": "read",
@@ -441,11 +441,11 @@ EFFECT_TABLE: dict[str, str] = {
     "mattermost_channel_members_minus_group_members": "read",
     "mattermost_check_c_w_s_connection": "read",
     "mattermost_connect_web_socket": "read",
-    "mattermost_download_compliance_report": "read",
-    "mattermost_download_export": "read",
-    "mattermost_download_job": "read",
-    "mattermost_download_system_logs": "read",
-    "mattermost_generate_support_packet": "read",
+    "mattermost_download_compliance_report": "write",
+    "mattermost_download_export": "write",
+    "mattermost_download_job": "write",
+    "mattermost_download_system_logs": "write",
+    "mattermost_generate_support_packet": "write",
     "mattermost_get_a_i_bridge_test_helper": "read",
     "mattermost_get_access_control_policy": "read",
     "mattermost_get_access_control_policy_autocomplete_fields": "read",
@@ -492,7 +492,7 @@ EFFECT_TABLE: dict[str, str] = {
     "mattermost_get_cloud_limits": "read",
     "mattermost_get_cloud_products": "read",
     "mattermost_get_cluster_status": "read",
-    "mattermost_get_command_by_id": "read",
+    "mattermost_get_command_by_id": "write",
     "mattermost_get_compliance_report": "read",
     "mattermost_get_compliance_reports": "read",
     "mattermost_get_config": "read",
@@ -540,7 +540,7 @@ EFFECT_TABLE: dict[str, str] = {
     "mattermost_get_latest_version": "read",
     "mattermost_get_ldap_groups": "read",
     "mattermost_get_license_load_metric": "read",
-    "mattermost_get_logs": "read",
+    "mattermost_get_logs": "write",
     "mattermost_get_managed_categories": "read",
     "mattermost_get_marketplace_visited_by_admin": "read",
     "mattermost_get_non_compliant_user_access_token_count": "read",
@@ -635,7 +635,7 @@ EFFECT_TABLE: dict[str, str] = {
     "mattermost_list_channel_bookmarks_for_channel": "read",
     "mattermost_list_channel_views": "read",
     "mattermost_list_command_autocomplete_suggestions": "read",
-    "mattermost_list_commands": "read",
+    "mattermost_list_commands": "write",
     "mattermost_list_exports": "read",
     "mattermost_list_imports": "read",
     "mattermost_my_i_p": "read",

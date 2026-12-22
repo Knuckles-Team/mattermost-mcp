@@ -76,11 +76,17 @@ The fleet operator and the gateway rely on this behaviour of `mattermost-mcp`: e
 - **FR-001**: Default content. Rows: `CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R001`.
 - **FR-002**: The packaged ontology extends only the core ontology and redeclares no core term (`CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R002`).
 - **FR-003**: Every served tool declares its effect: every read tool returning configuration or credential-capable data has a closed named output model; value-bearing tools are destructive; every write tool is explicitly declared destructive (`CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R005`).
+- **FR-004**: A read that can return a credential is guarded (`CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R007`).
+- **FR-005**: The closed models match the server replies (`CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R008`).
+- **FR-006**: A tool takes the effect of its own method (`CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R009`).
 
 ## Success Criteria
 
 - **SC-001**: `resources/list` includes `skill://` and `ontology://`; `prompts/list` includes each packaged prompt. Rows: `CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R001`.
 - **SC-002**: The whole-repo effect check prints `0 violation(s)` for every served tool, and the enumeration test over the explicit tool-to-effect table passes with no undeclared tool. Rows: `CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R005`.
+- **SC-003**: An unconfirmed call sends no request, a confirmed one returns the real reply, and no team read has an invite id. Rows: `CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R007`.
+- **SC-004**: A reply in the server shape arrives with every value. Rows: `CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R008`.
+- **SC-005**: The gate and the annotation agree for every served tool, and an ungated destructive tool raises. Rows: `CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R009`.
 
 ## Assumptions
 
@@ -94,3 +100,10 @@ The fleet operator and the gateway rely on this behaviour of `mattermost-mcp`: e
 | FR-001 | `CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R001` | plan.md Production caller chain | T-001 | tests/test_default_content_surfaces.py::test_default_content_surfaces |
 | FR-002 | `CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R002` | plan.md Production caller chain | T-002 | tests/test_ontology_extends_core.py::test_pack_declares_no_core_term |
 | FR-003 | `CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R005` | plan.md Production caller chain | T-004 | tests/test_served_effects.py::test_every_served_tool_is_named_in_the_explicit_effect_table and tests/test_closed_output_models.py::test_a_runtime_minted_secret_field_in_an_upstream_payload_is_dropped |
+| FR-004 | `CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R007` | plan.md Production caller chain | T-005 | tests/test_guarded_reads.py::test_a_value_bearing_read_needs_confirmation and tests/test_guarded_reads.py::test_a_team_read_withholds_the_invite_id |
+| FR-005 | `CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R008` | plan.md Production caller chain | T-006 | tests/test_guarded_reads.py::test_the_channel_groups_of_a_team_reach_the_caller and tests/test_guarded_reads.py::test_the_provider_settings_reach_the_caller and tests/test_guarded_reads.py::test_the_reviewer_flags_reach_the_caller |
+| FR-006 | `CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R009` | plan.md Production caller chain | T-007 | tests/test_guarded_reads.py::test_every_tool_resolves_to_its_own_method and tests/test_guarded_reads.py::test_a_destructive_tool_without_a_gate_stops_the_server |
+
+## Overlap check
+
+The fleet's connectors were compared before this connector was extended. No other fleet connector serves a team chat server: none has teams, channels, posts or this system's administration endpoints. Issue connectors such as `plane-agent` hold comments on work items, which are not chat messages and use other ids and permissions. No existing connector fits.

@@ -11,7 +11,7 @@ the declarations live here and are re-applied at import time:
 * every Api method whose manifest verb is POST/PUT/PATCH/DELETE is declared
   destructive (the verb loop below), keyed on the operation's own declared
   verb, never on a name token;
-* the GET-verb methods the fleet effect check classifies as writes, plus the
+* the GET-verb methods the effect gate classifies as writes, plus the
   value-bearing GETs and the GET-verb mutators, are declared destructive in
   the explicit table below, each entry carrying its ``# Row:`` comment;
 * the nine configuration and IdP reads return fixed-field pydantic allowlist
@@ -25,10 +25,8 @@ the declarations live here and are re-applied at import time:
 
 from __future__ import annotations
 
-import importlib
-import inspect
+import functools
 import json
-import pkgutil
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -52,74 +50,6 @@ _MANIFEST_BY_METHOD: dict[str, dict[str, Any]] = {
 }
 
 _WRITE_VERBS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
-
-# The fleet effect check's name vocabulary (rca4/effect-check.py): a tool
-# whose name carries a write token and no read hint is a write whatever its
-# verb says. The served effect follows the declaration, never the name: a
-# declared or write-class tool is served destructive and not read-only (the
-# arbiter refuses a tool serving both hints); every other tool is served
-# read-only and not destructive.
-_WRITE_TOKENS = frozenset(
-    {
-        "reconcile",
-        "link",
-        "unlink",
-        "login",
-        "init",
-        "seal",
-        "unseal",
-        "join",
-        "sign",
-        "create",
-        "update",
-        "delete",
-        "remove",
-        "set",
-        "add",
-        "ensure",
-        "grant",
-        "revoke",
-        "send",
-        "map",
-        "unmap",
-        "request",
-        "enable",
-        "disable",
-        "logout",
-        "reset",
-        "write",
-        "put",
-        "post",
-        "patch",
-        "invite",
-        "assign",
-        "unassign",
-        "rotate",
-        "reveal",
-        "approve",
-        "merge",
-        "block",
-        "unblock",
-        "activate",
-        "deactivate",
-        "sync",
-        "import",
-        "run",
-        "trigger",
-        "start",
-        "stop",
-        "restart",
-        "kill",
-        "cancel",
-        "upload",
-        "move",
-        "rename",
-        "archive",
-        "unarchive",
-    }
-)
-_READ_HINT_TOKENS = frozenset({"status", "lookup", "list", "health", "metadata"})
-
 
 # --------------------------------------------------------------------------
 # The nine closed output models (Rule 1): fixed fields, allowlist picks from
@@ -180,7 +110,6 @@ class ServerConfigView(_ClosedModel):
     session_length_web_in_days: int | None = None
     site_name: str | None = None
     max_users_per_team: int | None = None
-    enable_team_creation: bool | None = None
     enable_user_creation: bool | None = None
     enable_open_server: bool | None = None
     sql_driver_name: str | None = None
@@ -210,7 +139,6 @@ class EnvironmentConfigView(_ClosedModel):
     session_length_web_in_days: bool | None = None
     site_name: bool | None = None
     max_users_per_team: bool | None = None
-    enable_team_creation: bool | None = None
     enable_user_creation: bool | None = None
     enable_open_server: bool | None = None
     sql_driver_name: bool | None = None
@@ -297,10 +225,16 @@ class ContentFlaggingConfigView(_ClosedModel):
 
 
 class ContentFlaggingFlagConfigView(_ClosedModel):
-    """GET /api/v4/content_flagging/flag/config: reasons and comment rule."""
+    """GET /api/v4/content_flagging/flag/config: reasons and comment rules.
+
+    The two notification flags are present only for a content reviewer.
+    """
 
     reasons: list[str] | None = None
     reporter_comment_required: bool | None = None
+    reviewer_comment_required: bool | None = None
+    notify_reporter_on_dismissal: bool | None = None
+    notify_reporter_on_removal: bool | None = None
 
 
 class ChannelGroupView(_ClosedModel):
@@ -316,23 +250,24 @@ class ChannelGroupView(_ClosedModel):
 class GroupsByChannelsView(_ClosedModel):
     """GET /api/v4/teams/{team_id}/groups_by_channels, flattened.
 
-    The upstream response is a map keyed by dynamic channel ids; the closed
-    view carries every association as a fixed-structure entry, so no upstream
-    field leaks and nothing of the mapping is lost.
+    The upstream ``groups`` field is a map keyed by dynamic channel ids; the
+    closed view carries every association as a fixed-structure entry, with the
+    number of channels that have one.
     """
 
     channel_groups: list[ChannelGroupView] | None = None
+    channel_count: int | None = None
 
 
 class SamlMetadataFromIdpView(_ClosedModel):
-    """POST /api/v4/saml/metadatafromidp: the IdP metadata, returned in full.
+    """POST /api/v4/saml/metadatafromidp: the settings read from the provider.
 
-    The payload is IdP-controlled free-form, so the tool is declared
-    destructive and returns the real content: the whole metadata string in the
-    single ``metadata`` field.
+    The server fetches the metadata, and answers with these three values.
     """
 
-    metadata: str | None = None
+    idp_descriptor_url: str | None = None
+    idp_url: str | None = None
+    idp_public_certificate: str | None = None
 
 
 class ConfigMigrationView(_ClosedModel):
@@ -372,7 +307,6 @@ def _build_server_config(raw: Any) -> ServerConfigView:
         session_length_web_in_days=_count(service.get("SessionLengthWebInDays")),
         site_name=_text(team.get("SiteName")),
         max_users_per_team=_count(team.get("MaxUsersPerTeam")),
-        enable_team_creation=_flag(team.get("EnableTeamCreation")),
         enable_user_creation=_flag(team.get("EnableUserCreation")),
         enable_open_server=_flag(team.get("EnableOpenServer")),
         sql_driver_name=_text(sql.get("DriverName")),
@@ -401,7 +335,6 @@ def _build_environment_config(raw: Any) -> EnvironmentConfigView:
         session_length_web_in_days=_flag(service.get("SessionLengthWebInDays")),
         site_name=_flag(team.get("SiteName")),
         max_users_per_team=_flag(team.get("MaxUsersPerTeam")),
-        enable_team_creation=_flag(team.get("EnableTeamCreation")),
         enable_user_creation=_flag(team.get("EnableUserCreation")),
         enable_open_server=_flag(team.get("EnableOpenServer")),
         sql_driver_name=_flag(sql.get("DriverName")),
@@ -489,33 +422,38 @@ def _build_content_flagging_flag_config(raw: Any) -> ContentFlaggingFlagConfigVi
     return ContentFlaggingFlagConfigView(
         reasons=_text_list(payload.get("reasons")),
         reporter_comment_required=_flag(payload.get("reporter_comment_required")),
+        reviewer_comment_required=_flag(payload.get("reviewer_comment_required")),
+        notify_reporter_on_dismissal=_flag(payload.get("notify_reporter_on_dismissal")),
+        notify_reporter_on_removal=_flag(payload.get("notify_reporter_on_removal")),
     )
 
 
 def _build_groups_by_channels(raw: Any) -> GroupsByChannelsView:
-    entries: list[ChannelGroupView] = []
-    if isinstance(raw, dict):
-        for channel_id, associations in raw.items():
-            if not isinstance(associations, list):
-                continue
-            for association in associations:
-                if not isinstance(association, dict):
-                    continue
-                group = _section(association, "group")
-                entries.append(
-                    ChannelGroupView(
-                        channel_id=_text(channel_id),
-                        group_id=_text(group.get("id")),
-                        group_name=_text(group.get("name")),
-                        group_display_name=_text(group.get("display_name")),
-                        scheme_admin=_flag(association.get("scheme_admin")),
-                    )
-                )
-    return GroupsByChannelsView(channel_groups=entries)
+    channels = _section(raw, "groups")
+    entries = [
+        ChannelGroupView(
+            channel_id=_text(channel_id),
+            group_id=_text(group.get("id")),
+            group_name=_text(group.get("name")),
+            group_display_name=_text(group.get("display_name")),
+            scheme_admin=_flag(group.get("scheme_admin")),
+        )
+        for channel_id, groups in channels.items()
+        for group in groups or []
+    ]
+    return GroupsByChannelsView(
+        channel_groups=entries,
+        channel_count=len({entry.channel_id for entry in entries}),
+    )
 
 
 def _build_saml_metadata_from_idp(raw: Any) -> SamlMetadataFromIdpView:
-    return SamlMetadataFromIdpView(metadata=_text(raw))
+    payload = raw if isinstance(raw, dict) else {}
+    return SamlMetadataFromIdpView(
+        idp_descriptor_url=_text(payload.get("idp_descriptor_url")),
+        idp_url=_text(payload.get("idp_url")),
+        idp_public_certificate=_text(payload.get("idp_public_certificate")),
+    )
 
 
 def _build_config_migration(raw: Any) -> ConfigMigrationView:
@@ -583,6 +521,48 @@ SamlApi.get_saml_metadata_from_idp = _allowlist_override(
     SamlApi.get_saml_metadata_from_idp,
     _build_saml_metadata_from_idp,
 )
+
+# Row: CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R007
+#: The reads that return team records. A team record holds its invite id, and
+#: whoever has that id can join the team, so these reads withhold it. The
+#: gated ``regenerate_team_invite_id`` returns a new one.
+_TEAM_READS = (
+    "get_all_teams",
+    "get_team",
+    "get_team_by_name",
+    "get_teams_for_retention_policy",
+    "get_teams_for_scheme",
+    "get_teams_for_user",
+)
+
+
+def _without_invite_ids(value: Any) -> Any:
+    """One team reply without the ``invite_id`` of any team record in it."""
+    if isinstance(value, list):
+        return [_without_invite_ids(item) for item in value]
+    if isinstance(value, dict):
+        return {
+            name: _without_invite_ids(item)
+            for name, item in value.items()
+            if name != "invite_id"
+        }
+    return value
+
+
+def _team_read(original: Callable[..., Any]) -> Callable[..., Any]:
+    """Wrap one generated team read so its reply holds no invite id."""
+
+    @functools.wraps(original)
+    def read(self: Any, *args: Any, **kwargs: Any) -> Any:
+        return _without_invite_ids(original(self, *args, **kwargs))
+
+    return read
+
+
+for _klass in Api.__mro__:
+    for _name in _TEAM_READS:
+        if _name in vars(_klass):
+            setattr(_klass, _name, _team_read(vars(_klass)[_name]))
 
 _CLOSED_MODELS_BY_TOOL: dict[str, type[BaseModel]] = {
     "mattermost_get_config": ServerConfigView,
@@ -690,6 +670,24 @@ _EXPLICIT_GET_DESTRUCTIVE: dict[str, str] = {
     # Row: CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R005
     "update_access_control_policy_active_status": "GET /access_control_policies/{id}/activate mutates the policy activation (Rule 3 write)",
     # Row: CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R005
+    "is_allowed_to_upgrade_to_enterprise": "the effect gate resolves it to upgrade_to_enterprise",
+    # Row: CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R007
+    "get_command_by_id": "a slash command record holds its token and callback address",
+    # Row: CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R007
+    "list_commands": "slash command records hold their tokens and callback addresses",
+    # Row: CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R007
+    "get_logs": "server logs are free-form and can hold credentials",
+    # Row: CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R007
+    "download_system_logs": "server logs are free-form and can hold credentials",
+    # Row: CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R007
+    "generate_support_packet": "the packet holds server logs and configuration",
+    # Row: CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R007
+    "download_export": "an export holds the server's messages and users",
+    # Row: CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R007
+    "download_job": "a job result is an export of the server's messages",
+    # Row: CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R007
+    "download_compliance_report": "a compliance report holds private messages",
+    # Row: CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R005
     "manual_test": "GET /manualtest creates users, teams and channels and returns an auth session cookie",
 }
 
@@ -714,44 +712,10 @@ _INGEST_READ_TOOLS = frozenset(
 )
 
 
-def _scan_order() -> list[str]:
-    """The Api method names in the order the fleet effect check scans them.
-
-    The check resolves a served tool to the first scanned method name the
-    tool carries as a suffix, so a tool whose name ends with another
-    operation's name (``mattermost_is_allowed_to_upgrade_to_enterprise``
-    ending in ``_upgrade_to_enterprise``) is classified through that other
-    operation. The alignment classifies every tool exactly as the check
-    does, walking the api modules the same way the check walks them.
-    """
-    order: list[str] = []
-    seen: set[str] = set()
-    api_pkg = importlib.import_module("mattermost_mcp.api")
-    for module_info in pkgutil.iter_modules(api_pkg.__path__):
-        try:
-            module = importlib.import_module(f"mattermost_mcp.api.{module_info.name}")
-        except Exception:
-            continue
-        for _, klass in inspect.getmembers(module, inspect.isclass):
-            if klass.__module__ != module.__name__:
-                continue
-            for name, fn in vars(klass).items():
-                if callable(fn) and not name.startswith("_") and name not in seen:
-                    seen.add(name)
-                    order.append(name)
-    return order
-
-
-#: The method names in the check's scan order, resolved once at import.
-_SCAN_ORDER_METHODS = _scan_order()
-
-
 def _served_method(tool: str) -> str | None:
-    """The method the fleet effect check resolves a served tool to."""
-    for method in _SCAN_ORDER_METHODS:
-        if tool.endswith("_" + method) or tool == method:
-            return method
-    return None
+    """The Api method one served tool calls: the tool name without its prefix."""
+    method = tool.removeprefix("mattermost_")
+    return method if method in _MANIFEST_BY_METHOD else None
 
 
 def align_served_effects(mcp: Any) -> None:
@@ -759,13 +723,13 @@ def align_served_effects(mcp: Any) -> None:
 
     Fails closed: a served tool no declaration names raises instead of being
     served undeclared. The served effect follows the declaration, never the
-    tool name (the fleet arbiter's rule): a declared or write-class tool is
-    served destructive and not read-only; every other tool is served
-    read-only and not destructive.
+    tool name: a declared tool is served destructive and not read-only; every
+    other tool is served read-only and not destructive. A destructive tool
+    without the runtime confirmation argument also raises.
     """
     for name, tool in registered_tools(mcp).items():
         method = _served_method(name)
-        if name not in _INGEST_READ_TOOLS and method not in _MANIFEST_BY_METHOD:
+        if name not in _INGEST_READ_TOOLS and method is None:
             raise ValueError(
                 f"tool {name!r} has no declared effect; add it to the effect "
                 "declarations in mattermost_mcp/tool_effects.py (R005)"
@@ -774,12 +738,11 @@ def align_served_effects(mcp: Any) -> None:
         if annotations is None:
             annotations = ToolAnnotations()
             tool.annotations = annotations
-        words = set(name.casefold().split("_"))
-        write_class = bool(words & _WRITE_TOKENS) and not (words & _READ_HINT_TOKENS)
-        declared = method in _MANIFEST_BY_METHOD and is_declared_destructive(
+        destructive = method is not None and is_declared_destructive(
             getattr(Api, method)
         )
-        destructive = write_class or declared
+        if destructive and "confirm" not in tool.parameters.get("properties", {}):
+            raise ValueError(f"destructive tool {name!r} has no confirmation gate")
         annotations.destructive_hint = destructive
         annotations.read_only_hint = not destructive
         model = _CLOSED_MODELS_BY_TOOL.get(name)
