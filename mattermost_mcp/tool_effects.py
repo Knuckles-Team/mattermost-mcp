@@ -523,9 +523,8 @@ SamlApi.get_saml_metadata_from_idp = _allowlist_override(
 )
 
 # Row: CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R007
-#: The reads that return team records. A team record holds its invite id, and
-#: whoever has that id can join the team, so these reads withhold it. The
-#: gated ``regenerate_team_invite_id`` returns a new one.
+#: The reads that return team records. They withhold the invite id; the gated
+#: ``regenerate_team_invite_id`` returns a new one.
 _TEAM_READS = (
     "get_all_teams",
     "get_team",
@@ -672,21 +671,21 @@ _EXPLICIT_GET_DESTRUCTIVE: dict[str, str] = {
     # Row: CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R005
     "is_allowed_to_upgrade_to_enterprise": "the effect gate resolves it to upgrade_to_enterprise",
     # Row: CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R007
-    "get_command_by_id": "a slash command record holds its token and callback address",
+    "get_command_by_id": "a slash command record needs confirmation",
     # Row: CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R007
-    "list_commands": "slash command records hold their tokens and callback addresses",
+    "list_commands": "slash command records need confirmation",
     # Row: CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R007
-    "get_logs": "server logs are free-form and can hold credentials",
+    "get_logs": "server logs are free-form and need confirmation",
     # Row: CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R007
-    "download_system_logs": "server logs are free-form and can hold credentials",
+    "download_system_logs": "server logs are free-form and need confirmation",
     # Row: CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R007
-    "generate_support_packet": "the packet holds server logs and configuration",
+    "generate_support_packet": "the support packet is free-form and needs confirmation",
     # Row: CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R007
-    "download_export": "an export holds the server's messages and users",
+    "download_export": "an export needs confirmation",
     # Row: CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R007
-    "download_job": "a job result is an export of the server's messages",
+    "download_job": "a job result needs confirmation",
     # Row: CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R007
-    "download_compliance_report": "a compliance report holds private messages",
+    "download_compliance_report": "a compliance report needs confirmation",
     # Row: CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R005
     "manual_test": "GET /manualtest creates users, teams and channels and returns an auth session cookie",
 }

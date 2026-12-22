@@ -76,7 +76,7 @@ The fleet operator and the gateway rely on this behaviour of `mattermost-mcp`: e
 - **FR-001**: Default content. Rows: `CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R001`.
 - **FR-002**: The packaged ontology extends only the core ontology and redeclares no core term (`CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R002`).
 - **FR-003**: Every served tool declares its effect: every read tool returning configuration or credential-capable data has a closed named output model; value-bearing tools are destructive; every write tool is explicitly declared destructive (`CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R005`).
-- **FR-004**: A read that can return a credential is guarded (`CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R007`).
+- **FR-004**: The record, log and export reads need confirmation (`CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R007`).
 - **FR-005**: The closed models match the server replies (`CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R008`).
 - **FR-006**: A tool takes the effect of its own method (`CONN-MATTERMOST-MCP-CONNECTOR-CONTENT-R009`).
 

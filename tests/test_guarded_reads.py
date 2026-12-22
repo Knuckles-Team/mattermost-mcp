@@ -1,4 +1,4 @@
-"""The reads that can return a credential, and the replies a client receives."""
+"""The reads that need confirmation, and the replies a client receives."""
 
 import asyncio
 import secrets

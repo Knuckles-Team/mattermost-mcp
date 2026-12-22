@@ -12,8 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `mattermost_get_c_f_flag_config` has the reviewer rule and the notification flags.
 
 ### Security
-- The slash command reads, the logs, the support packet, the exports, job results and compliance reports need confirmation, because they can return tokens, credentials or private messages.
-- Team reads no longer return the invite id.
+- The slash command reads, the logs, the support packet, the exports, job results and compliance reports need confirmation.
+- Team reads withhold the invite id.
 
 ## [2.4.11] - 2026-12-03
 
