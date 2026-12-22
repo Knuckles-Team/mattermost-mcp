@@ -731,7 +731,7 @@ wheels = [
 
 [[package]]
 name = "mattermost-mcp"
-version = "2.4.11"
+version = "2.5.0"
 source = { editable = "." }
 dependencies = [
     { name = "scion-sdk", extra = ["mcp"] },

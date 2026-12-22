@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-12-21
+
 ### Fixed
 - `mattermost_get_groups_associated_to_channels_by_team` and `mattermost_get_saml_metadata_from_idp` return the server's values. Both replies were always empty.
 - `mattermost_get_c_f_flag_config` has the reviewer rule and the notification flags.
