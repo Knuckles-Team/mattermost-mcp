@@ -3,9 +3,8 @@
 Each model names the tool's real function: the allowlist is the fixed set of
 non-secret fields the endpoint documents, a new upstream field cannot enter,
 and a secret-like field minted at run time in an upstream payload is dropped.
-The IdP metadata read is the free-form case the row rules on: the tool is
-declared destructive and returns the real content in full, wrapped in its
-single fixed field.
+The IdP metadata request is a POST, so its tool is declared destructive; its
+model has the three values the server answers with.
 """
 
 from __future__ import annotations
@@ -36,7 +35,6 @@ EXPECTED_FIELDS: dict[str, set[str]] = {
         "session_length_web_in_days",
         "site_name",
         "max_users_per_team",
-        "enable_team_creation",
         "enable_user_creation",
         "enable_open_server",
         "sql_driver_name",
@@ -57,7 +55,6 @@ EXPECTED_FIELDS: dict[str, set[str]] = {
         "session_length_web_in_days",
         "site_name",
         "max_users_per_team",
-        "enable_team_creation",
         "enable_user_creation",
         "enable_open_server",
         "sql_driver_name",
@@ -91,9 +88,22 @@ EXPECTED_FIELDS: dict[str, set[str]] = {
         "additional_settings",
         "reviewer_settings",
     },
-    "mattermost_get_c_f_flag_config": {"reasons", "reporter_comment_required"},
-    "mattermost_get_groups_associated_to_channels_by_team": {"channel_groups"},
-    "mattermost_get_saml_metadata_from_idp": {"metadata"},
+    "mattermost_get_c_f_flag_config": {
+        "reasons",
+        "reporter_comment_required",
+        "reviewer_comment_required",
+        "notify_reporter_on_dismissal",
+        "notify_reporter_on_removal",
+    },
+    "mattermost_get_groups_associated_to_channels_by_team": {
+        "channel_groups",
+        "channel_count",
+    },
+    "mattermost_get_saml_metadata_from_idp": {
+        "idp_descriptor_url",
+        "idp_url",
+        "idp_public_certificate",
+    },
     "mattermost_migrate_config": {"status"},
     "mattermost_reload_config": {"status"},
 }
@@ -317,24 +327,24 @@ def test_a_runtime_minted_secret_field_in_an_upstream_payload_is_dropped(
     assert minted not in flag_config.model_dump_json()
 
     # get_groups_associated_to_channels_by_team: the dynamic channel-keyed
-    # map carries secret-like keys inside the group and the association.
+    # map carries a secret-like key inside a group.
     monkeypatch.setattr(
         ApiClientBase,
         "request",
         _fake_request(
             {
-                "c1": [
-                    {
-                        "group": {
+                "groups": {
+                    "c1": [
+                        {
                             "id": "g1",
                             "name": "group",
                             "display_name": "Group",
                             "api_key": minted,
-                        },
-                        "scheme_admin": True,
-                        "webhook": minted,
-                    }
-                ]
+                            "scheme_admin": True,
+                        }
+                    ]
+                },
+                "webhook": minted,
             }
         ),
     )
@@ -342,20 +352,33 @@ def test_a_runtime_minted_secret_field_in_an_upstream_payload_is_dropped(
         object.__new__(Api), team_id="t1"
     )
     assert isinstance(groups, tool_effects.GroupsByChannelsView)
+    assert groups.channel_count == 1
     (channel_group,) = groups.channel_groups or []
     assert channel_group.channel_id == "c1"
     assert channel_group.group_id == "g1"
     assert channel_group.scheme_admin is True
     assert minted not in groups.model_dump_json()
 
-    # get_saml_metadata_from_idp: the IdP-controlled payload is free-form;
-    # the destructive tool returns the real content in full in its single
-    # fixed field.
-    xml = f"<EntityDescriptor id='x'>{minted}</EntityDescriptor>"
-    monkeypatch.setattr(ApiClientBase, "request", _fake_request(xml))
+    # get_saml_metadata_from_idp: the server reads the provider's metadata and
+    # answers with three values; any other field is dropped.
+    monkeypatch.setattr(
+        ApiClientBase,
+        "request",
+        _fake_request(
+            {
+                "idp_descriptor_url": "https://idp.example/entity",
+                "idp_url": "https://idp.example/sso",
+                "idp_public_certificate": "certificate",
+                "client_secret": minted,
+            }
+        ),
+    )
     metadata = Api.get_saml_metadata_from_idp(object.__new__(Api))
     assert isinstance(metadata, tool_effects.SamlMetadataFromIdpView)
-    assert metadata.metadata == xml
+    assert metadata.idp_descriptor_url == "https://idp.example/entity"
+    assert metadata.idp_url == "https://idp.example/sso"
+    assert metadata.idp_public_certificate == "certificate"
+    assert minted not in metadata.model_dump_json()
 
     # migrate_config and reload_config: the status payloads carry an extra
     # field beside the status.

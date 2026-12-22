@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- `mattermost_get_groups_associated_to_channels_by_team` and `mattermost_get_saml_metadata_from_idp` return the server's values. Both replies were always empty.
+- `mattermost_get_c_f_flag_config` has the reviewer rule and the notification flags.
+
+### Security
+- The slash command reads, the logs, the support packet, the exports, job results and compliance reports need confirmation.
+- Team reads withhold the invite id.
+
 ## [2.4.11] - 2026-12-03
 
 ### Changed
