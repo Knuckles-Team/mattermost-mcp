@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.6.1] - 2026-12-22
+
 ### Fixed
 - The package installs only its own module. Earlier wheels also installed top-level `tests` and `scripts` folders.
 - `mattermost_get_groups_associated_to_channels_by_team` and `mattermost_get_saml_metadata_from_idp` return the server's values. Both replies were always empty.
